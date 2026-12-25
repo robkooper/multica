@@ -2,7 +2,7 @@
   "name": "Lead",
   "description": "",
   "provider": "opencode",
-  "model": "lumen/qwen3.8-flash",
+  "model": "lumen/qwen4-35b-a3b",
   "thinking_level": "",
   "service_tier": "",
   "custom_args": [],

@@ -2,7 +2,7 @@
   "name": "Reviewer B",
   "description": "",
   "provider": "opencode",
-  "model": "lumen/deepseek-v4-flash",
+  "model": "lumen/deepseek-v4.1-flash-1214",
   "thinking_level": "",
   "service_tier": "",
   "custom_args": [],

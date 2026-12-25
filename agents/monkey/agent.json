@@ -2,7 +2,7 @@
   "name": "Monkey",
   "description": "Randomly break code and see if tests fail",
   "provider": "opencode",
-  "model": "lumen/deepseek-v4.1-flash",
+  "model": "lumen/deepseek-v4.1-flash-1214",
   "thinking_level": "",
   "service_tier": "",
   "custom_args": [],

@@ -2,7 +2,7 @@
   "name": "Plan Checker",
   "description": "Checks a plan for gaps before the human reviews it",
   "provider": "opencode",
-  "model": "lumen/glm-5.3",
+  "model": "lumen/glm-5.4",
   "thinking_level": "",
   "service_tier": "",
   "custom_args": [],
