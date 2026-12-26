@@ -1,0 +1,13 @@
+{
+  "name": "Monkey Checker",
+  "description": "Judges whether the Monkey's findings are worth fixing or just add tests",
+  "provider": "opencode",
+  "model": "lumen/glm-5.4",
+  "thinking_level": "",
+  "service_tier": "",
+  "custom_args": [],
+  "max_concurrent_tasks": 1,
+  "public_to_workspace": false,
+  "skills": [],
+  "conversation_starters": []
+}
