@@ -27,9 +27,9 @@ Add `--due-date <YYYY-MM-DD>` when the milestone has a due date.
 
 ## Link a Multica issue to GitHub
 
-For a Multica issue that is not a sub-issue the Architect created (Architect sub-issues have a title that starts with "<n>/<total>" and no `gh_number`; this covers issues with no parent, issues with `gh_number`, and Monkey findings), make sure it has a GitHub issue on the right milestone. Only the Lead does this (squad rule 1), when the issue leaves backlog; other agents never create GitHub issues. First find the milestone as above, and put the Multica issue in that milestone's project if it is not there yet.
+For a Multica issue that is not a sub-issue the Architect created (Architect sub-issues have a title that starts with "<n>/<total>" and no `gh_number`; this covers issues with no parent, issues with `gh_number`, and Monkey findings), make sure it has a GitHub issue on the right milestone, assigned to the owner so others can see it is being worked on. Only the Lead does this (squad rule 1), when the issue leaves backlog; other agents never create GitHub issues. First find the milestone as above, and put the Multica issue in that milestone's project if it is not there yet.
 
-1. The issue has `gh_number` (`multica issue metadata list <key>`): read it with `gh issue view <gh_number> --repo <repo> --json number,url,milestone`. If its milestone is not the milestone you found, set it with `gh issue edit <gh_number> --repo <repo> --milestone "<milestone title>"`. Done.
+1. The issue has `gh_number` (`multica issue metadata list <key>`): read it with `gh issue view <gh_number> --repo <repo> --json number,url,milestone`. If its milestone is not the milestone you found, set it with `gh issue edit <gh_number> --repo <repo> --milestone "<milestone title>"`. Then assign it (step 5).
 2. No `gh_number`: look for the same issue on GitHub, which may not have been synced yet:
    `gh issue list --repo <repo> --state all --search "in:title <title>" --limit 20 --json number,title,url,milestone`
    Only an issue whose title is exactly the Multica title (ignoring case and surrounding spaces) counts.
@@ -39,13 +39,16 @@ For a Multica issue that is not a sub-issue the Architect created (Architect sub
 3. Create the GitHub issue. Write the Multica description to a file in the current directory, with every mention link (`[@Name](mention://...)`) removed, and no `@` character, Multica issue keys, or names of Multica agents or members left in it. Then:
    `gh issue create --repo <repo> --title "<Multica title>" --body-file <file> --milestone "<milestone title>"`
    Leave out `--milestone` only when there is no open milestone (step 4 of "Find the milestone").
-4. Link it in Multica, after any milestone change (that changes `updatedAt`), so the GitHub Issue Sync adopts this issue instead of creating a second one:
+4. Assign it (step 5) first, then link it in Multica, after any milestone or assignee change (those change `updatedAt`), so the GitHub Issue Sync adopts this issue instead of creating a second one:
    ```
    multica issue metadata set <key> --key gh_number --value <number>
    multica issue metadata set <key> --key gh_updated_at --type string --value "$(gh issue view <number> --repo <repo> --json updatedAt --jq .updatedAt)"
    ```
+5. Assign the GitHub issue to the owner. `@me` is the account `gh` is logged in as, which is the owner's; type it literally:
+   `gh issue edit <number> --repo <repo> --add-assignee "@me"`
+   Never remove an assignee. If `gh issue view <number> --repo <repo> --json assignees --jq '.assignees[].login'` shows anyone besides `gh api user --jq .login`, someone else may be working on it too: name them (without an `@`) in the comment you post next, and carry on. If assigning fails, say so in that comment and carry on; it never blocks the issue.
 
-Creating an issue, linking it and setting its milestone never post a comment on GitHub.
+Creating an issue, linking it, assigning it and setting its milestone never post a comment on GitHub.
 
 ## Pull requests and milestones
 
@@ -55,4 +58,4 @@ Milestones contain issues, never pull requests. A PR reaches its milestone throu
 - A PR of ours that has a milestone gets it removed: `gh pr edit <pr> --repo <repo> --remove-milestone`.
 - Check: `gh pr view <pr> --json milestone --jq .milestone` must print `null`, and the issue `#<gh_number>` must be on the milestone.
 
-Changing a milestone never posts a comment. Besides the PR itself, changing issue milestones, removing PR milestones and creating the issue in "Link a Multica issue to GitHub" are the only GitHub changes this skill allows.
+Changing a milestone never posts a comment. Besides the PR itself, changing issue milestones, removing PR milestones, and creating and assigning the issue in "Link a Multica issue to GitHub" are the only GitHub changes this skill allows.
