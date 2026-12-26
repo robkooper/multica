@@ -27,7 +27,7 @@ Add `--due-date <YYYY-MM-DD>` when the milestone has a due date.
 
 ## Link a Multica issue to GitHub
 
-For a Multica issue that is not a sub-issue the Architect created (Architect sub-issues have a title that starts with "<n>/<total>" and no `gh_number`; this covers issues with no parent, issues with `gh_number`, and Monkey findings), make sure it has a GitHub issue on the right milestone, assigned to the owner so others can see it is being worked on. Only the Lead does this (squad rule 1), when the issue leaves backlog; other agents never create GitHub issues. First find the milestone as above, and put the Multica issue in that milestone's project if it is not there yet.
+For a Multica issue that is not a sub-issue the Architect created (Architect sub-issues have a title that starts with "<n>/<total>" and no `gh_number`; this covers issues with no parent, issues with `gh_number`, and Monkey findings), make sure it has a GitHub issue on the right milestone, assigned to the owner (unless someone else already has it) so others can see it is being worked on. Only the Lead does this (squad rule 1), when the issue leaves backlog; other agents never create GitHub issues. First find the milestone as above, and put the Multica issue in that milestone's project if it is not there yet.
 
 1. The issue has `gh_number` (`multica issue metadata list <key>`): read it with `gh issue view <gh_number> --repo <repo> --json number,url,milestone`. If its milestone is not the milestone you found, set it with `gh issue edit <gh_number> --repo <repo> --milestone "<milestone title>"`. Then assign it (step 5).
 2. No `gh_number`: look for the same issue on GitHub, which may not have been synced yet:
@@ -44,9 +44,12 @@ For a Multica issue that is not a sub-issue the Architect created (Architect sub
    multica issue metadata set <key> --key gh_number --value <number>
    multica issue metadata set <key> --key gh_updated_at --type string --value "$(gh issue view <number> --repo <repo> --json updatedAt --jq .updatedAt)"
    ```
-5. Assign the GitHub issue to the owner. `@me` is the account `gh` is logged in as, which is the owner's; type it literally:
-   `gh issue edit <number> --repo <repo> --add-assignee "@me"`
-   Never remove an assignee. If `gh issue view <number> --repo <repo> --json assignees --jq '.assignees[].login'` shows anyone besides `gh api user --jq .login`, someone else may be working on it too: name them (without an `@`) in the comment you post next, and carry on. If assigning fails, say so in that comment and carry on; it never blocks the issue.
+5. Assign the GitHub issue to the owner, but only when nobody is assigned yet. Read the assignees first:
+   `gh issue view <number> --repo <repo> --json assignees --jq '.assignees[].login'`
+   - Empty: `gh issue edit <number> --repo <repo> --add-assignee "@me"`. `@me` is the account `gh` is logged in as, which is the owner's; type it literally.
+   - Only the owner (`gh api user --jq .login`): nothing to do.
+   - Anyone else: do not change the assignees. Say in the comment you post next that the GitHub issue is already assigned to them (the login without an `@`), and carry on.
+   Never remove an assignee. If assigning fails, say so in that comment and carry on; it never blocks the issue.
 
 Creating an issue, linking it, assigning it and setting its milestone never post a comment on GitHub.
 
