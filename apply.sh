@@ -138,7 +138,7 @@ for d in autopilots/*/; do
   tmpl=$(jq -r '.issue_title_template // empty' "$f"); [ -n "$tmpl" ] && args+=(--issue-title-template "$tmpl")
   aid=$(jq -r --arg n "$title" '.[] | select(.title == $n) | .id' <<<"$autopilots_now" | head -n1)
   if [ -n "$aid" ]; then
-    mc autopilot update "$aid" --title "$title" "${args[@]}" --project "$project_id" --status "$(jq -r .status "$f")" >/dev/null
+    mc autopilot update "$aid" --title "$title" "${args[@]}" --project "$project_id" >/dev/null  # status is left alone: it differs per workspace
     echo "updated autopilot $title"
   else
     [ -n "$project_id" ] && args+=(--project "$project_id")
